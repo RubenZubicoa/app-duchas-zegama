@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Besley", ui-serif, Georgia, serif;
+  --color-paper: #f3ecdf;
+  --color-ink: #1c2418;
+  --color-pine: #1e3d32;
+  --color-fern: #3d6a4c;
+  --color-clay: #c24b32;
+  --color-mist: #d5e3d6;
+  --color-sand: #e7dcc8;
+  --color-foam: #faf6ee;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  background-image:
+    radial-gradient(ellipse at 0% 0%, rgb(194 75 50 / 0.07), transparent 46%),
+    radial-gradient(ellipse at 100% 0%, rgb(30 61 50 / 0.07), transparent 40%);
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+.ticket-edge {
+  -webkit-mask-image: radial-gradient(circle at 12px 0, transparent 8px, #000 9px);
+  mask-image: radial-gradient(circle at 12px 0, transparent 8px, #000 9px);
+  -webkit-mask-size: 24px 100%;
+  mask-size: 24px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
+@media (min-width: 1024px) {
+  .ticket-edge {
+    -webkit-mask-image: radial-gradient(circle at 0 12px, transparent 8px, #000 9px);
+    mask-image: radial-gradient(circle at 0 12px, transparent 8px, #000 9px);
+    -webkit-mask-size: 100% 24px;
+    mask-size: 100% 24px;
+    -webkit-mask-repeat: repeat-y;
+    mask-repeat: repeat-y;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
