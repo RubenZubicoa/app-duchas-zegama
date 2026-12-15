@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { listIncidents, reportIncident } from '../api/incidents'
-import type { Incident } from './types'
+import { useAppServices } from '../composition/useAppServices'
+import type { Incident } from '../domain/incident'
 import { formatWhen } from './types'
 
 export function IncidentsPanel() {
+  const { listIncidents, reportIncident } = useAppServices()
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [text, setText] = useState('')
   const [error, setError] = useState('')
@@ -21,7 +22,7 @@ export function IncidentsPanel() {
     return () => {
       active = false
     }
-  }, [])
+  }, [listIncidents])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

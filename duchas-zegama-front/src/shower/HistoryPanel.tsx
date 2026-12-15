@@ -1,4 +1,4 @@
-import type { Ticket } from './types'
+import type { Ticket } from '../domain/ticket'
 import { formatWhen } from './types'
 
 type HistoryPanelProps = {

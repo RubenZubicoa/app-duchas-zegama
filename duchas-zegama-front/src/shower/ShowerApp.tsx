@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { buyTicket, listTickets } from '../api/tickets'
+import { useAppServices } from '../composition/useAppServices'
+import type { Ticket } from '../domain/ticket'
 import { HistoryPanel } from './HistoryPanel'
 import { IncidentsPanel } from './IncidentsPanel'
 import { TicketPanel } from './TicketPanel'
-import type { ShowerSection, Ticket } from './types'
+import type { ShowerSection } from './types'
 
 const SECTIONS = [
   { id: 'ticket', label: 'Ticket' },
@@ -12,6 +13,7 @@ const SECTIONS = [
 ] as const
 
 export function ShowerApp() {
+  const { listTickets, buyTicket } = useAppServices()
   const [section, setSection] = useState<ShowerSection>('ticket')
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [error, setError] = useState('')
@@ -29,7 +31,7 @@ export function ShowerApp() {
     return () => {
       active = false
     }
-  }, [])
+  }, [listTickets])
 
   async function purchaseTicket() {
     const ticket = await buyTicket()

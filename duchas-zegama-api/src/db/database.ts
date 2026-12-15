@@ -1,10 +1,6 @@
-import dns from 'node:dns'
 import { MongoClient, ServerApiVersion } from 'mongodb'
 import { config } from '../config.js'
 import { errorFields, logger } from '../libs/logger.js'
-
-// El resolver DNS del sistema puede rechazar consultas SRV en Windows; usamos DNS públicos.
-dns.setServers(['8.8.8.8', '1.1.1.1'])
 
 const client = new MongoClient(config.mongoUri, {
   serverApi: {

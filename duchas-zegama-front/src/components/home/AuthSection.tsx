@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { loginAccount, registerAccount, saveSession } from '../../api/auth'
+import { useAppServices } from '../../composition/useAppServices'
 
 type AuthMode = 'login' | 'register'
 
@@ -42,6 +42,7 @@ function Field({ id, label, type, autoComplete, value, minLength, disabled, onCh
 }
 
 function LoginForm({ onEnter }: { onEnter: () => void }) {
+  const { login } = useAppServices()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -52,8 +53,7 @@ function LoginForm({ onEnter }: { onEnter: () => void }) {
     setError('')
     setPending(true)
     try {
-      const session = await loginAccount({ email, password })
-      saveSession(session)
+      await login({ email, password })
       onEnter()
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'No se pudo iniciar sesión.')
@@ -99,6 +99,7 @@ function LoginForm({ onEnter }: { onEnter: () => void }) {
 }
 
 function RegisterForm({ onEnter }: { onEnter: () => void }) {
+  const { register } = useAppServices()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -110,8 +111,7 @@ function RegisterForm({ onEnter }: { onEnter: () => void }) {
     setError('')
     setPending(true)
     try {
-      const session = await registerAccount({ name, email, password })
-      saveSession(session)
+      await register({ name, email, password })
       onEnter()
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'No se pudo crear la cuenta.')

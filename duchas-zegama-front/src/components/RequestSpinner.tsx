@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { isRequestPending, subscribeRequests } from '../api/http'
+import { useAppServices } from '../composition/useAppServices'
 
 export function RequestSpinner() {
-  const [visible, setVisible] = useState(isRequestPending)
+  const { activity } = useAppServices()
+  const [visible, setVisible] = useState(() => activity.isActive())
 
-  useEffect(() => subscribeRequests(setVisible), [])
+  useEffect(() => activity.subscribe(setVisible), [activity])
 
   if (!visible) return null
 
