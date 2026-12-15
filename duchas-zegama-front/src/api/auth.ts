@@ -22,6 +22,30 @@ export function authHeader(): HeadersInit {
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
+export async function loginAccount(input: { email: string; password: string }): Promise<Session> {
+  let response: Response
+  try {
+    response = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+  } catch {
+    throw new Error('No se ha podido conectar con el servidor.')
+  }
+
+  const body: unknown = await response.json().catch(() => null)
+  if (!response.ok) {
+    const message =
+      body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
+        ? body.error
+        : 'No se pudo iniciar sesión.'
+    throw new Error(message)
+  }
+
+  return body as Session
+}
+
 export async function registerAccount(input: {
   name: string
   email: string

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { registerAccount, saveSession } from '../../api/auth'
+import { loginAccount, registerAccount, saveSession } from '../../api/auth'
 
 type AuthMode = 'login' | 'register'
 
@@ -18,11 +18,6 @@ const MODES = [
   { id: 'login', label: 'Entrar' },
   { id: 'register', label: 'Registrarse' },
 ] as const
-
-function enterApp(event: FormEvent<HTMLFormElement>, onEnter: () => void) {
-  event.preventDefault()
-  onEnter()
-}
 
 function Field({ id, label, type, autoComplete, value, minLength, disabled, onChange }: FieldProps) {
   return (
@@ -47,20 +42,57 @@ function Field({ id, label, type, autoComplete, value, minLength, disabled, onCh
 }
 
 function LoginForm({ onEnter }: { onEnter: () => void }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setPending(true)
+    try {
+      const session = await loginAccount({ email, password })
+      saveSession(session)
+      onEnter()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'No se pudo iniciar sesión.')
+    } finally {
+      setPending(false)
+    }
+  }
+
   return (
-    <form className="mt-6 flex flex-col gap-4" onSubmit={(event) => enterApp(event, onEnter)}>
-      <Field id="entrar-correo" label="Correo" type="email" autoComplete="email" />
+    <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
+      <Field
+        id="entrar-correo"
+        label="Correo"
+        type="email"
+        autoComplete="email"
+        value={email}
+        disabled={pending}
+        onChange={setEmail}
+      />
       <Field
         id="entrar-clave"
         label="Contraseña"
         type="password"
         autoComplete="current-password"
+        value={password}
+        disabled={pending}
+        onChange={setPassword}
       />
+      {error ? (
+        <p role="alert" className="text-sm text-clay">
+          {error}
+        </p>
+      ) : null}
       <button
         type="submit"
-        className="mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        disabled={pending}
+        className="mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
       >
-        Entrar
+        {pending ? 'Entrando' : 'Entrar'}
       </button>
     </form>
   )
