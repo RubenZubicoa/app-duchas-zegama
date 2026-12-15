@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { Server } from 'node:http'
 import { WebSocketServer, WebSocket } from 'ws'
 import { config } from '../config.js'
+import { logger } from '../libs/logger.js'
 
 type Pending = {
   resolve: (code: string) => void
@@ -58,6 +59,7 @@ function handleMessage(raw: string) {
   try {
     message = JSON.parse(raw)
   } catch {
+    logger.warn('Mensaje del polideportivo no es JSON válido')
     return
   }
   if (!isRecord(message) || typeof message.requestId !== 'string') return
@@ -68,10 +70,12 @@ function handleMessage(raw: string) {
     return
   }
   if (message.type === 'code-unavailable') {
+    logger.warn('El polideportivo no tiene códigos', { requestId: message.requestId })
     settle(message.requestId, (job) => job.reject(new NoEntryCodeError()))
     return
   }
   if (message.type === 'code-error') {
+    logger.error('El polideportivo no pudo leer la base de códigos', { requestId: message.requestId })
     settle(message.requestId, (job) => job.reject(new CodeReadError()))
   }
 }
@@ -82,6 +86,7 @@ export function attachProcessGateway(server: Server) {
   wss.on('connection', (client, request) => {
     const token = request.headers['x-process-token']
     if (token !== config.processToken) {
+      logger.warn('Conexión del polideportivo rechazada')
       client.close(4001, 'No autorizado')
       return
     }
@@ -91,7 +96,7 @@ export function attachProcessGateway(server: Server) {
     }
 
     socket = client
-    console.log('Proceso del polideportivo conectado.')
+    logger.info('Proceso del polideportivo conectado')
 
     client.on('message', (data) => {
       handleMessage(data.toString())
@@ -100,7 +105,7 @@ export function attachProcessGateway(server: Server) {
     client.on('close', () => {
       if (socket !== client) return
       socket = null
-      console.log('Proceso del polideportivo desconectado.')
+      logger.warn('Proceso del polideportivo desconectado', { pending: pending.size })
       rejectAll(new ProcessUnavailableError())
     })
   })
@@ -108,6 +113,7 @@ export function attachProcessGateway(server: Server) {
 
 export function requestEntryCode(): Promise<string> {
   if (!socket || socket.readyState !== WebSocket.OPEN) {
+    logger.warn('Compra sin polideportivo conectado')
     return Promise.reject(new ProcessUnavailableError())
   }
 
@@ -116,6 +122,7 @@ export function requestEntryCode(): Promise<string> {
 
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
+      logger.warn('El polideportivo no respondió a tiempo', { requestId })
       settle(requestId, (job) => {
         job.reject(new ProcessUnavailableError('El polideportivo no ha respondido a tiempo.'))
       })
@@ -125,7 +132,11 @@ export function requestEntryCode(): Promise<string> {
 
     try {
       current.send(JSON.stringify({ type: 'request-code', requestId }))
-    } catch {
+    } catch (error) {
+      logger.error('No se pudo pedir el código al polideportivo', {
+        requestId,
+        message: error instanceof Error ? error.message : String(error),
+      })
       settle(requestId, (job) => job.reject(new ProcessUnavailableError()))
     }
   })
