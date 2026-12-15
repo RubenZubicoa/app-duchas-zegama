@@ -1,0 +1,28 @@
+import dotenv from 'dotenv'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+dotenv.config({
+  path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env'),
+})
+
+function required(name: string) {
+  const value = process.env[name]?.trim()
+  if (!value) {
+    throw new Error(`Falta la variable de entorno ${name}.`)
+  }
+  return value
+}
+
+const port = Number(process.env.PORT)
+if (!Number.isInteger(port) || port <= 0) {
+  throw new Error('PORT debe ser un número entero mayor que 0.')
+}
+
+export const config = {
+  port,
+  jwtSecret: required('JWT_SECRET'),
+  mongoUri: required('MONGO_URI'),
+  mongoDbName: required('MONGO_DB_NAME'),
+  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+}
