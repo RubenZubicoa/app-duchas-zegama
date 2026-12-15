@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
+const API_URL = (configuredApiUrl || 'http://localhost:3000').replace(/\/+$/, '')
 
 let pending = 0
 const listeners = new Set<(active: boolean) => void>()
