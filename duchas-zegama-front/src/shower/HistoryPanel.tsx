@@ -3,15 +3,20 @@ import { formatWhen } from './types'
 
 type HistoryPanelProps = {
   tickets: Ticket[]
+  error: string
 }
 
-export function HistoryPanel({ tickets }: HistoryPanelProps) {
+export function HistoryPanel({ tickets, error }: HistoryPanelProps) {
   return (
     <section aria-labelledby="historial-title">
       <h1 id="historial-title" className="font-serif text-3xl leading-tight text-ink">
         Histórico
       </h1>
-      {tickets.length === 0 ? (
+      {error ? (
+        <p role="alert" className="mt-3 text-sm text-clay">
+          {error}
+        </p>
+      ) : tickets.length === 0 ? (
         <p className="mt-3 text-sm leading-relaxed text-ink/75">
           Todavía no has comprado ningún ticket.
         </p>

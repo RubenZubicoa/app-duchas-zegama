@@ -1,12 +1,30 @@
+import { useState } from 'react'
 import type { Ticket } from './types'
 import { formatWhen } from './types'
 
 type TicketPanelProps = {
   latest: Ticket | null
-  onBuy: () => void
+  loadError: string
+  onBuy: () => Promise<void>
 }
 
-export function TicketPanel({ latest, onBuy }: TicketPanelProps) {
+export function TicketPanel({ latest, loadError, onBuy }: TicketPanelProps) {
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+  const message = error || loadError
+
+  async function handleBuy() {
+    setError('')
+    setPending(true)
+    try {
+      await onBuy()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'No se pudo comprar el ticket.')
+    } finally {
+      setPending(false)
+    }
+  }
+
   return (
     <section aria-labelledby="ticket-title" className="flex flex-col gap-4">
       <div>
@@ -17,12 +35,18 @@ export function TicketPanel({ latest, onBuy }: TicketPanelProps) {
           Un uso de los vestuarios. Al comprarlo recibes el código de acceso.
         </p>
       </div>
+      {message ? (
+        <p role="alert" className="text-sm text-clay">
+          {message}
+        </p>
+      ) : null}
       <button
         type="button"
-        onClick={onBuy}
-        className="inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        onClick={handleBuy}
+        disabled={pending}
+        className="inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
       >
-        Comprar ticket
+        {pending ? 'Comprando ticket' : 'Comprar ticket'}
       </button>
       {latest ? (
         <div className="rounded-3xl bg-pine px-5 py-6 text-foam">

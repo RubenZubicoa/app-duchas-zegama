@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { buyTicket, listTickets } from '../api/tickets'
 import { HistoryPanel } from './HistoryPanel'
 import { IncidentsPanel } from './IncidentsPanel'
 import { TicketPanel } from './TicketPanel'
@@ -10,30 +11,38 @@ const SECTIONS = [
   { id: 'incidents', label: 'Incidencias' },
 ] as const
 
-function createCode() {
-  const number = Math.floor(1000 + Math.random() * 9000)
-  return `ZG-${number}`
-}
-
 export function ShowerApp() {
   const [section, setSection] = useState<ShowerSection>('ticket')
   const [tickets, setTickets] = useState<Ticket[]>([])
+  const [error, setError] = useState('')
 
-  function buyTicket() {
-    const ticket: Ticket = {
-      id: crypto.randomUUID(),
-      code: createCode(),
-      boughtAt: new Date().toISOString(),
+  useEffect(() => {
+    let active = true
+    listTickets()
+      .then((items) => {
+        if (active) setTickets(items)
+      })
+      .catch((caught: unknown) => {
+        if (!active) return
+        setError(caught instanceof Error ? caught.message : 'No se pudieron cargar los tickets.')
+      })
+    return () => {
+      active = false
     }
+  }, [])
+
+  async function purchaseTicket() {
+    const ticket = await buyTicket()
+    setError('')
     setTickets((current) => [ticket, ...current])
   }
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col px-5 pt-6 pb-28">
       {section === 'ticket' ? (
-        <TicketPanel latest={tickets[0] ?? null} onBuy={buyTicket} />
+        <TicketPanel latest={tickets[0] ?? null} loadError={error} onBuy={purchaseTicket} />
       ) : null}
-      {section === 'history' ? <HistoryPanel tickets={tickets} /> : null}
+      {section === 'history' ? <HistoryPanel tickets={tickets} error={error} /> : null}
       {section === 'incidents' ? <IncidentsPanel /> : null}
       <nav
         aria-label="Aplicación"

@@ -26,4 +26,5 @@ export const config = {
   mongoDbName: required('MONGO_DB_NAME'),
   corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
   incidentNotifyEmail: required('INCIDENT_NOTIFY_EMAIL'),
+  processToken: required('PROCESS_TOKEN'),
 }

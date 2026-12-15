@@ -1,0 +1,28 @@
+{
+  "codes": [
+    {
+      "codigo": "1842",
+      "usado": true
+    },
+    {
+      "codigo": "3907",
+      "usado": true
+    },
+    {
+      "codigo": "5518",
+      "usado": true
+    },
+    {
+      "codigo": "6720",
+      "usado": true
+    },
+    {
+      "codigo": "8044",
+      "usado": true
+    },
+    {
+      "codigo": "2265",
+      "usado": false
+    }
+  ]
+}
