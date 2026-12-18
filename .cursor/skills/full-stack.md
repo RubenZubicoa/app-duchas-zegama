@@ -22,7 +22,9 @@ Prefix `/api`. Login and register return `{ token, user }`. `token` is a JWT sig
 | POST | `/api/auth/login` | no | `email`, `password` |
 | GET | `/api/auth/me` | yes | `{ user }` |
 | GET | `/api/tickets` | yes | `Ticket[]`, newest first |
-| POST | `/api/tickets` | yes | one `Ticket`, code `ZG-` plus 4 digits |
+| POST | `/api/tickets` | yes | one `Ticket`, code from process |
+| POST | `/api/payments/checkout` | yes | `{ url, sessionId }` — Stripe Checkout |
+| POST | `/api/payments/webhook` | Stripe signature | fulfills paid ticket (raw body) |
 | GET | `/api/incidents` | yes | `Incident[]`, newest first |
 | POST | `/api/incidents` | yes | `{ text }`, max 500 chars |
 

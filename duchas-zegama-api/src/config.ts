@@ -25,6 +25,13 @@ export const config = {
   mongoUri: required('MONGO_URI'),
   mongoDbName: required('MONGO_DB_NAME'),
   corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+  frontendUrl: (process.env.FRONTEND_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:5173').replace(
+    /\/+$/,
+    '',
+  ),
   incidentNotifyEmail: required('INCIDENT_NOTIFY_EMAIL'),
   processToken: required('PROCESS_TOKEN'),
+  stripeSecretKey: required('STRIPE_SECRET_KEY'),
+  stripeWebhookSecret: required('STRIPE_WEBHOOK_SECRET'),
+  stripePriceId: required('STRIPE_PRICE_ID'),
 }

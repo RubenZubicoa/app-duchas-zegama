@@ -32,7 +32,8 @@ export function TicketPanel({ latest, loadError, onBuy }: TicketPanelProps) {
           Ticket de ducha
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/75">
-          Un uso de los vestuarios. Al comprarlo recibes el código de acceso.
+          Un uso de los vestuarios. Puedes pagar en la sección Pago (Stripe) o comprar aquí si el
+          proceso está disponible. Al completar el pago recibes el código de acceso.
         </p>
       </div>
       {message ? (

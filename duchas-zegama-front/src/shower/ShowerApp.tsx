@@ -3,20 +3,28 @@ import { useAppServices } from '../composition/useAppServices'
 import type { Ticket } from '../domain/ticket'
 import { HistoryPanel } from './HistoryPanel'
 import { IncidentsPanel } from './IncidentsPanel'
+import { PaymentPanel, type PaymentReturnStatus } from './PaymentPanel'
 import { TicketPanel } from './TicketPanel'
 import type { ShowerSection } from './types'
 
 const SECTIONS = [
   { id: 'ticket', label: 'Ticket' },
+  { id: 'payment', label: 'Pago' },
   { id: 'history', label: 'Histórico' },
   { id: 'incidents', label: 'Incidencias' },
 ] as const
 
-export function ShowerApp() {
-  const { listTickets, buyTicket } = useAppServices()
-  const [section, setSection] = useState<ShowerSection>('ticket')
+type ShowerAppProps = {
+  initialSection?: ShowerSection
+  paymentReturn?: PaymentReturnStatus
+}
+
+export function ShowerApp({ initialSection = 'ticket', paymentReturn = null }: ShowerAppProps) {
+  const { listTickets, buyTicket, startPayment } = useAppServices()
+  const [section, setSection] = useState<ShowerSection>(initialSection)
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [error, setError] = useState('')
+  const [returnStatus, setReturnStatus] = useState<PaymentReturnStatus>(paymentReturn)
 
   useEffect(() => {
     let active = true
@@ -33,10 +41,36 @@ export function ShowerApp() {
     }
   }, [listTickets])
 
+  useEffect(() => {
+    if (returnStatus !== 'ok') return
+    let active = true
+    const timer = window.setTimeout(() => {
+      listTickets()
+        .then((items) => {
+          if (active) {
+            setTickets(items)
+            setError('')
+          }
+        })
+        .catch(() => {
+          /* el error de carga ya se gestiona en el efecto principal */
+        })
+    }, 1500)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [returnStatus, listTickets])
+
   async function purchaseTicket() {
     const ticket = await buyTicket()
     setError('')
     setTickets((current) => [ticket, ...current])
+  }
+
+  async function payWithStripe() {
+    const checkout = await startPayment()
+    window.location.assign(checkout.url)
   }
 
   return (
@@ -44,13 +78,20 @@ export function ShowerApp() {
       {section === 'ticket' ? (
         <TicketPanel latest={tickets[0] ?? null} loadError={error} onBuy={purchaseTicket} />
       ) : null}
+      {section === 'payment' ? (
+        <PaymentPanel
+          returnStatus={returnStatus}
+          onPay={payWithStripe}
+          onClearReturnStatus={() => setReturnStatus(null)}
+        />
+      ) : null}
       {section === 'history' ? <HistoryPanel tickets={tickets} error={error} /> : null}
       {section === 'incidents' ? <IncidentsPanel /> : null}
       <nav
         aria-label="Aplicación"
         className="fixed inset-x-0 bottom-0 border-t border-ink/10 bg-foam"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-3">
+        <ul className="mx-auto grid max-w-lg grid-cols-4">
           {SECTIONS.map((item) => {
             const selected = section === item.id
             return (
