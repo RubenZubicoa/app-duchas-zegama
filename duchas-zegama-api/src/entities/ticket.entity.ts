@@ -8,6 +8,7 @@ export type TicketEntity = {
   userId: string
   code: string
   boughtAt: string
+  stripeCheckoutSessionId?: string
   createAt: string
   updateAt: string
   isDeleted: boolean

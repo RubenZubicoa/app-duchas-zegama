@@ -8,9 +8,17 @@ function toTicket(ticket: TicketEntity): Ticket {
 
 export async function ensureTicketIndexes() {
   await ticketsCollection().createIndex({ userId: 1, boughtAt: -1 })
+  await ticketsCollection().createIndex(
+    { stripeCheckoutSessionId: 1 },
+    { unique: true, sparse: true },
+  )
 }
 
-export async function buyTicket(userId: string, code: string): Promise<Ticket> {
+export async function buyTicket(
+  userId: string,
+  code: string,
+  stripeCheckoutSessionId?: string,
+): Promise<Ticket> {
   const now = new Date().toISOString()
   const ticket: TicketEntity = {
     _id: randomUUID(),
@@ -21,8 +29,19 @@ export async function buyTicket(userId: string, code: string): Promise<Ticket> {
     updateAt: now,
     isDeleted: false,
   }
+  if (stripeCheckoutSessionId) {
+    ticket.stripeCheckoutSessionId = stripeCheckoutSessionId
+  }
   await ticketsCollection().insertOne(ticket)
   return toTicket(ticket)
+}
+
+export async function findTicketByCheckoutSession(sessionId: string): Promise<Ticket | null> {
+  const ticket = await ticketsCollection().findOne({
+    stripeCheckoutSessionId: sessionId,
+    isDeleted: false,
+  })
+  return ticket ? toTicket(ticket) : null
 }
 
 export async function listTickets(userId: string): Promise<Ticket[]> {

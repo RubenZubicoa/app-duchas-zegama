@@ -22,6 +22,15 @@ export type TicketPort = {
   buy(): Promise<Ticket>
 }
 
+export type CheckoutSession = {
+  url: string
+  sessionId: string
+}
+
+export type PaymentPort = {
+  createCheckout(): Promise<CheckoutSession>
+}
+
 export type IncidentPort = {
   list(): Promise<Incident[]>
   report(text: string): Promise<Incident>

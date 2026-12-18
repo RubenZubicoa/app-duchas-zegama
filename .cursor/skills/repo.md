@@ -16,7 +16,7 @@ On Windows PowerShell, chain commands with `;`, not `&&`.
 
 ## Secrets
 
-`duchas-zegama-api/.env` is local and gitignored. Required names: `JWT_SECRET`, `MONGO_URI`, `MONGO_DB_NAME`, `PORT`. Optional: `CORS_ORIGIN` (default `http://localhost:5173`). Never commit that file, never print its values, and never put credentials in source or in `.cursor`.
+`duchas-zegama-api/.env` is local and gitignored. Required names: `JWT_SECRET`, `MONGO_URI`, `MONGO_DB_NAME`, `PORT`, `INCIDENT_NOTIFY_EMAIL`, `PROCESS_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`. Optional: `CORS_ORIGIN` and `FRONTEND_URL` (default `http://localhost:5173`). Never commit that file, never print its values, and never put credentials in source or in `.cursor`.
 
 ## Git
 
