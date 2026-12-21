@@ -30,7 +30,9 @@ export const config = {
     '',
   ),
   incidentNotifyEmail: required('INCIDENT_NOTIFY_EMAIL'),
-  processToken: required('PROCESS_TOKEN'),
+  accessDbPath:
+    process.env.ACCESS_DB_PATH?.trim() ||
+    resolve(dirname(fileURLToPath(import.meta.url)), '../data/codigos.json'),
   stripeSecretKey: required('STRIPE_SECRET_KEY'),
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? '',
   stripePriceId: required('STRIPE_PRICE_ID'),

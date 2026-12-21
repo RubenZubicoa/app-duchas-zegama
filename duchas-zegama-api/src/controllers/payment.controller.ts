@@ -6,13 +6,8 @@ import { errorFields, logger } from '../libs/logger.js'
 import { stripe } from '../libs/stripe.js'
 import { currentUserId } from '../middleware/auth.js'
 import { findUser } from '../models/user.model.js'
+import { CodeReadError, NoEntryCodeError, takeNextCode } from '../access/codes.js'
 import { buyTicket, findTicketByCheckoutSession } from '../models/ticket.model.js'
-import {
-  CodeReadError,
-  NoEntryCodeError,
-  ProcessUnavailableError,
-  requestEntryCode,
-} from '../process/gateway.js'
 import { readString } from '../utils/parse.js'
 
 const SESSION_ID = /^cs_[A-Za-z0-9_]+$/
@@ -38,14 +33,9 @@ function isDuplicateKeyError(error: unknown) {
   )
 }
 
-function sendProcessError(res: Response, error: unknown) {
-  if (
-    error instanceof NoEntryCodeError ||
-    error instanceof ProcessUnavailableError ||
-    error instanceof CodeReadError
-  ) {
-    const status = error instanceof NoEntryCodeError ? 409 : error instanceof ProcessUnavailableError ? 503 : 502
-    res.status(status).json({ error: error.message })
+function sendCodeError(res: Response, error: unknown) {
+  if (error instanceof NoEntryCodeError || error instanceof CodeReadError) {
+    res.status(error instanceof NoEntryCodeError ? 409 : 502).json({ error: error.message })
     return true
   }
   return false
@@ -55,7 +45,7 @@ async function fulfillCheckoutSession(sessionId: string, userId: string) {
   const existing = await findTicketByCheckoutSession(sessionId)
   if (existing) return existing
 
-  const code = await requestEntryCode()
+  const code = await takeNextCode()
   try {
     const ticket = await buyTicket(userId, code, sessionId)
     logger.info('Ticket entregado tras el pago', { sessionId, userId, ticketId: ticket.id })
@@ -135,7 +125,7 @@ export async function confirmCheckout(req: Request, res: Response, next: NextFun
     const ticket = await fulfillCheckoutSession(session.id, userId)
     res.json(ticket)
   } catch (error) {
-    if (sendProcessError(res, error)) return
+    if (sendCodeError(res, error)) return
     next(error)
   }
 }
@@ -178,7 +168,7 @@ export async function webhook(req: Request, res: Response, next: NextFunction) {
         try {
           await fulfillCheckoutSession(session.id, userId)
         } catch (error) {
-          if (sendProcessError(res, error)) return
+          if (sendCodeError(res, error)) return
           throw error
         }
       }
