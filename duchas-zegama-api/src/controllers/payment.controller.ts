@@ -81,7 +81,7 @@ export async function createCheckout(_req: Request, res: Response, next: NextFun
       client_reference_id: userId,
       metadata: { userId },
       locale: 'es',
-      branding_settings: { display_name: 'Entorno de pruebas de Duchas Zegama' },
+      branding_settings: { display_name: 'Duchas Zegama' },
       ...(user ? { customer_email: user.email } : {}),
       integration_identifier: integrationIdentifier(),
     })
