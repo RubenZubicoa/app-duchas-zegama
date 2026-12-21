@@ -1,7 +1,17 @@
 import i18n from '../../i18n'
 
-const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
-const API_URL = (configuredApiUrl || 'http://localhost:3000').replace(/\/+$/, '')
+const productionApiUrl = 'https://duchas-zegama-api.vercel.app'
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '')
+const staleApiUrls = new Set([
+  'https://app-duchas-zegama.vercel.app',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+])
+
+const API_URL =
+  import.meta.env.PROD && (!configuredApiUrl || staleApiUrls.has(configuredApiUrl))
+    ? productionApiUrl
+    : configuredApiUrl || 'http://localhost:3000'
 
 export function apiUrl(path: string) {
   return `${API_URL}${path}`
