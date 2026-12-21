@@ -19,6 +19,37 @@ function codeListPath() {
   return resolve(process.cwd(), 'data/codigos.json')
 }
 
+const localOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173']
+export const productionFrontOrigin = 'https://duchas-zegama-front.vercel.app'
+
+function configuredOrigins() {
+  return read('CORS_ORIGIN')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+}
+
+export function isAllowedOrigin(origin: string) {
+  if ([...localOrigins, productionFrontOrigin, ...configuredOrigins()].includes(origin)) return true
+  try {
+    const url = new URL(origin)
+    return (
+      url.protocol === 'https:' &&
+      url.hostname.endsWith('.vercel.app') &&
+      url.hostname.startsWith('duchas-zegama-front')
+    )
+  } catch {
+    return false
+  }
+}
+
+function publicFrontUrl() {
+  const configured = (read('FRONTEND_URL') || read('CORS_ORIGIN')).replace(/\/+$/, '')
+  const isLocal = !configured || configured.startsWith('http://localhost') || configured.startsWith('http://127.0.0.1')
+  if (process.env.VERCEL && isLocal) return productionFrontOrigin
+  return configured || localOrigins[0]
+}
+
 const requiredNames = [
   'JWT_SECRET',
   'MONGO_URI',
@@ -43,8 +74,7 @@ export const config = {
   jwtSecret: read('JWT_SECRET'),
   mongoUri: read('MONGO_URI'),
   mongoDbName: read('MONGO_DB_NAME'),
-  corsOrigin: read('CORS_ORIGIN') || 'http://localhost:5173',
-  frontendUrl: (read('FRONTEND_URL') || read('CORS_ORIGIN') || 'http://localhost:5173').replace(/\/+$/, ''),
+  frontendUrl: publicFrontUrl(),
   incidentNotifyEmail: read('INCIDENT_NOTIFY_EMAIL'),
   accessDbPath: codeListPath(),
   stripeSecretKey: read('STRIPE_SECRET_KEY'),

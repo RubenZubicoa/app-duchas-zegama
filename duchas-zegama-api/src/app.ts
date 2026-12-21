@@ -1,6 +1,6 @@
 import cors from 'cors'
 import express from 'express'
-import { config, configError } from './config.js'
+import { config, configError, isAllowedOrigin } from './config.js'
 import { webhook } from './controllers/payment.controller.js'
 import { logger } from './libs/logger.js'
 import { sendError } from './middleware/error.js'
@@ -12,6 +12,18 @@ let warnedWebhook = false
 
 export function createApp() {
   const app = express()
+
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || isAllowedOrigin(origin)) {
+          callback(null, true)
+          return
+        }
+        callback(null, false)
+      },
+    }),
+  )
 
   app.use(async (_req, res, next) => {
     const problem = configError()
@@ -39,7 +51,6 @@ export function createApp() {
   })
 
   app.use(requestLog)
-  app.use(cors({ origin: config.corsOrigin }))
   app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), webhook)
   app.use(express.json({ limit: '32kb' }))
   app.use('/api', apiRouter)
