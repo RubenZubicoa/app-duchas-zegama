@@ -12,6 +12,7 @@ export type Session = {
 export type LoginInput = {
   email: string
   password: string
+  remember?: boolean
 }
 
 export type RegisterInput = {

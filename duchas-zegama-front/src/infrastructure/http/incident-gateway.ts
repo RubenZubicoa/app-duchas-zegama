@@ -1,3 +1,4 @@
+import i18n from '../../i18n'
 import type { Incident } from '../../domain/incident'
 import type { IncidentPort, SessionPort } from '../../domain/ports'
 import { apiFetch, bearer, errorMessage } from './client'
@@ -7,7 +8,7 @@ export function createHttpIncidents(session: SessionPort): IncidentPort {
     async list() {
       const response = await apiFetch('/api/incidents', { headers: bearer(session.token()) })
       if (!response.ok) {
-        throw new Error(await errorMessage(response, 'No se pudieron cargar las incidencias.'))
+        throw new Error(await errorMessage(response, i18n.t('errors.incidents')))
       }
       return response.json() as Promise<Incident[]>
     },
@@ -18,7 +19,7 @@ export function createHttpIncidents(session: SessionPort): IncidentPort {
         body: JSON.stringify({ text }),
       })
       if (!response.ok) {
-        throw new Error(await errorMessage(response, 'No se pudo enviar el aviso.'))
+        throw new Error(await errorMessage(response, i18n.t('errors.report')))
       }
       return response.json() as Promise<Incident>
     },

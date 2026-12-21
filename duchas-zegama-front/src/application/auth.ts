@@ -10,7 +10,7 @@ export function signIn(
 ): Promise<Session> {
   return track(activity, async () => {
     const signed = await auth.login(input)
-    session.save(signed)
+    session.save(signed, input.remember)
     return signed
   })
 }

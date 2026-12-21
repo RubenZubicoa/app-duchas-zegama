@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useAppServices } from '../composition/useAppServices'
 import type { Incident } from '../domain/incident'
 import { formatWhen } from './types'
 
 export function IncidentsPanel() {
+  const { t } = useTranslation()
   const { listIncidents, reportIncident } = useAppServices()
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [text, setText] = useState('')
@@ -17,7 +20,7 @@ export function IncidentsPanel() {
       })
       .catch((caught: unknown) => {
         if (!active) return
-        setError(caught instanceof Error ? caught.message : 'No se pudieron cargar las incidencias.')
+        setError(caught instanceof Error ? caught.message : i18n.t('errors.incidents'))
       })
     return () => {
       active = false
@@ -34,21 +37,19 @@ export function IncidentsPanel() {
       setIncidents((current) => [incident, ...current])
       setText('')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo enviar el aviso.')
+      setError(caught instanceof Error ? caught.message : i18n.t('errors.report'))
     }
   }
 
   return (
     <section aria-labelledby="incidencias-title">
       <h1 id="incidencias-title" className="font-serif text-3xl leading-tight text-ink">
-        Incidencias
+        {t('incidents.title')}
       </h1>
-      <p className="mt-2 text-sm leading-relaxed text-ink/75">
-        Si algo del vestuario no funciona, déjalo aquí. Puedes enviar hasta dos avisos al día.
-      </p>
+      <p className="mt-2 text-sm leading-relaxed text-ink/75">{t('incidents.description')}</p>
       <form className="mt-4 flex flex-col gap-3" onSubmit={handleSubmit}>
         <label htmlFor="incidencia" className="text-sm font-medium text-ink">
-          Qué ha pasado
+          {t('incidents.label')}
         </label>
         <textarea
           id="incidencia"
@@ -68,7 +69,7 @@ export function IncidentsPanel() {
           type="submit"
           className="inline-flex min-h-12 items-center justify-center rounded-full bg-pine px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
         >
-          Enviar aviso
+          {t('incidents.send')}
         </button>
       </form>
       {incidents.length > 0 ? (

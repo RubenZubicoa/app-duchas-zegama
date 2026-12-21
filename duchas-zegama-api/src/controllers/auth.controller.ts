@@ -38,7 +38,7 @@ export async function login(req: Request, res: Response, next: NextFunction) {
   }
 
   try {
-    const session = await loginUser(email, password)
+    const session = await loginUser(email, password, req.body?.remember === true)
     if (!session) {
       res.status(401).json({ error: 'Correo o contraseña incorrectos.' })
       return

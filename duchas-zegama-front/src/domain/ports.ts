@@ -8,8 +8,9 @@ export type ActivityPort = {
 }
 
 export type SessionPort = {
-  save(session: Session): void
+  save(session: Session, remember?: boolean): void
   token(): string | null
+  clear(): void
 }
 
 export type AuthPort = {
@@ -19,6 +20,7 @@ export type AuthPort = {
 
 export type TicketPort = {
   list(): Promise<Ticket[]>
+  buy(): Promise<Ticket>
 }
 
 export type CheckoutSession = {

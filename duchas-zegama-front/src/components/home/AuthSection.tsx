@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../i18n'
 import { useAppServices } from '../../composition/useAppServices'
 
 type AuthMode = 'login' | 'register'
@@ -14,10 +16,7 @@ type FieldProps = {
   onChange?: (value: string) => void
 }
 
-const MODES = [
-  { id: 'login', label: 'Entrar' },
-  { id: 'register', label: 'Registrarse' },
-] as const
+const MODES = ['login', 'register'] as const
 
 function Field({ id, label, type, autoComplete, value, minLength, disabled, onChange }: FieldProps) {
   return (
@@ -41,10 +40,12 @@ function Field({ id, label, type, autoComplete, value, minLength, disabled, onCh
   )
 }
 
-function LoginForm({ onEnter }: { onEnter: () => void }) {
+function LoginForm({ active, onEnter }: { active: boolean; onEnter: () => void }) {
+  const { t } = useTranslation()
   const { login } = useAppServices()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(false)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
 
@@ -53,20 +54,26 @@ function LoginForm({ onEnter }: { onEnter: () => void }) {
     setError('')
     setPending(true)
     try {
-      await login({ email, password })
+      await login({ email, password, remember })
       onEnter()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo iniciar sesión.')
+      setError(caught instanceof Error ? caught.message : i18n.t('errors.login'))
     } finally {
       setPending(false)
     }
   }
 
   return (
-    <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
+    <form
+      className={`col-start-1 row-start-1 flex h-full flex-col gap-4 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+        active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0'
+      }`}
+      inert={!active}
+      onSubmit={handleSubmit}
+    >
       <Field
         id="entrar-correo"
-        label="Correo"
+        label={t('auth.email')}
         type="email"
         autoComplete="email"
         value={email}
@@ -75,13 +82,23 @@ function LoginForm({ onEnter }: { onEnter: () => void }) {
       />
       <Field
         id="entrar-clave"
-        label="Contraseña"
+        label={t('auth.password')}
         type="password"
         autoComplete="current-password"
         value={password}
         disabled={pending}
         onChange={setPassword}
       />
+      <label className="flex items-center gap-2 text-sm text-ink">
+        <input
+          type="checkbox"
+          checked={remember}
+          disabled={pending}
+          onChange={(event) => setRemember(event.target.checked)}
+          className="size-4 accent-pine"
+        />
+        {t('auth.remember')}
+      </label>
       {error ? (
         <p role="alert" className="text-sm text-clay">
           {error}
@@ -90,15 +107,16 @@ function LoginForm({ onEnter }: { onEnter: () => void }) {
       <button
         type="submit"
         disabled={pending}
-        className="mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
+        className="mt-auto inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
       >
-        {pending ? 'Entrando' : 'Entrar'}
+        {pending ? t('auth.entering') : t('auth.login')}
       </button>
     </form>
   )
 }
 
-function RegisterForm({ onEnter }: { onEnter: () => void }) {
+function RegisterForm({ active, onEnter }: { active: boolean; onEnter: () => void }) {
+  const { t } = useTranslation()
   const { register } = useAppServices()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -114,17 +132,23 @@ function RegisterForm({ onEnter }: { onEnter: () => void }) {
       await register({ name, email, password })
       onEnter()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo crear la cuenta.')
+      setError(caught instanceof Error ? caught.message : i18n.t('errors.register'))
     } finally {
       setPending(false)
     }
   }
 
   return (
-    <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
+    <form
+      className={`col-start-1 row-start-1 flex h-full flex-col gap-4 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+        active ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'
+      }`}
+      inert={!active}
+      onSubmit={handleSubmit}
+    >
       <Field
         id="registro-nombre"
-        label="Nombre"
+        label={t('auth.name')}
         type="text"
         autoComplete="name"
         value={name}
@@ -133,7 +157,7 @@ function RegisterForm({ onEnter }: { onEnter: () => void }) {
       />
       <Field
         id="registro-correo"
-        label="Correo"
+        label={t('auth.email')}
         type="email"
         autoComplete="email"
         value={email}
@@ -142,7 +166,7 @@ function RegisterForm({ onEnter }: { onEnter: () => void }) {
       />
       <Field
         id="registro-clave"
-        label="Contraseña"
+        label={t('auth.password')}
         type="password"
         autoComplete="new-password"
         value={password}
@@ -158,9 +182,9 @@ function RegisterForm({ onEnter }: { onEnter: () => void }) {
       <button
         type="submit"
         disabled={pending}
-        className="mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
+        className="mt-auto inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
       >
-        {pending ? 'Creando cuenta' : 'Crear cuenta'}
+        {pending ? t('auth.creating') : t('auth.create')}
       </button>
     </form>
   )
@@ -171,6 +195,7 @@ type AuthSectionProps = {
 }
 
 export function AuthSection({ onEnter }: AuthSectionProps) {
+  const { t } = useTranslation()
   const [mode, setMode] = useState<AuthMode>('login')
 
   return (
@@ -180,26 +205,26 @@ export function AuthSection({ onEnter }: AuthSectionProps) {
       className="ticket-edge w-full bg-foam px-5 py-6 text-ink shadow-[6px_6px_0_0_#c9baa4] sm:px-6 sm:py-7"
     >
       <h2 id="auth-title" className="font-serif text-3xl tracking-tight">
-        Acceso
+        {t('auth.title')}
       </h2>
       <div>
-          <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-paper p-1" role="tablist" aria-label="Entrar o registrarse">
+          <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-paper p-1" role="tablist" aria-label={t('auth.tabs')}>
             {MODES.map((item) => {
-              const selected = mode === item.id
+              const selected = mode === item
               return (
                 <button
-                  key={item.id}
+                  key={item}
                   type="button"
                   role="tab"
-                  id={`tab-${item.id}`}
+                  id={`tab-${item}`}
                   aria-selected={selected}
-                  aria-controls={`panel-${item.id}`}
-                  onClick={() => setMode(item.id)}
+                  aria-controls={`panel-${item}`}
+                  onClick={() => setMode(item)}
                   className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${
                     selected ? 'bg-pine text-foam' : 'text-ink/70'
                   }`}
                 >
-                  {item.label}
+                  {t(`auth.${item}`)}
                 </button>
               )
             })}
@@ -208,8 +233,10 @@ export function AuthSection({ onEnter }: AuthSectionProps) {
             role="tabpanel"
             id={`panel-${mode}`}
             aria-labelledby={`tab-${mode}`}
+            className="mt-6 grid"
           >
-            {mode === 'login' ? <LoginForm onEnter={onEnter} /> : <RegisterForm onEnter={onEnter} />}
+            <LoginForm active={mode === 'login'} onEnter={onEnter} />
+            <RegisterForm active={mode === 'register'} onEnter={onEnter} />
           </div>
       </div>
     </section>

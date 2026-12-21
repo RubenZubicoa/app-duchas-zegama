@@ -22,15 +22,16 @@ function clearPaymentQuery() {
 }
 
 export default function App() {
-  const { hasSession } = useAppServices()
+  const { hasSession, logout } = useAppServices()
   const paymentReturn = useMemo(() => readPaymentReturn(), [])
-  const [inside, setInside] = useState(() => Boolean(paymentReturn.status && hasSession()))
+  const [inside, setInside] = useState(() => hasSession())
 
   useEffect(() => {
     if (paymentReturn.status) clearPaymentQuery()
   }, [paymentReturn.status])
 
   function leave() {
+    logout()
     setInside(false)
     window.scrollTo(0, 0)
   }

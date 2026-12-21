@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAppServices } from '../composition/useAppServices'
 
 export function RequestSpinner() {
+  const { t } = useTranslation()
   const { activity } = useAppServices()
   const [visible, setVisible] = useState(() => activity.isActive())
 
@@ -15,7 +17,7 @@ export function RequestSpinner() {
       aria-live="polite"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40"
     >
-      <span className="sr-only">Cargando</span>
+      <span className="sr-only">{t('status.loading')}</span>
       <span className="size-12 rounded-full border-4 border-foam border-t-clay motion-safe:animate-spin" />
     </div>
   )

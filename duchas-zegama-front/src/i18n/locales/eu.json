@@ -1,0 +1,85 @@
+{
+  "app": {
+    "title": "Duchas Zegama",
+    "skip": "Edukira joan"
+  },
+  "language": {
+    "label": "Hizkuntza",
+    "es": "ES",
+    "eu": "EU"
+  },
+  "header": {
+    "brand": "Duchas Zegama",
+    "council": "Zegamako Udala",
+    "access": "Sarbidea",
+    "leave": "Irten"
+  },
+  "footer": "Zegamako Udala",
+  "home": {
+    "place": "Zegama",
+    "title": "Dutxak",
+    "summary": "Zegamako udal-dutxak. Zerbitzuaren kuotak aldagelen sarbide-kodea ematen du.",
+    "marks": {
+      "mountain": "Mendia",
+      "fee": "Kuota",
+      "code": "Kodea"
+    }
+  },
+  "auth": {
+    "title": "Sarbidea",
+    "tabs": "Sartu edo izena eman",
+    "login": "Sartu",
+    "register": "Izena eman",
+    "email": "Posta elektronikoa",
+    "password": "Pasahitza",
+    "remember": "Gogoratu",
+    "name": "Izena",
+    "entering": "Sartzen",
+    "creating": "Kontua sortzen",
+    "create": "Kontua sortu"
+  },
+  "nav": {
+    "label": "Aplikazioa",
+    "ticket": "Tiketa",
+    "history": "Historikoa",
+    "incidents": "Gorabeherak"
+  },
+  "ticket": {
+    "title": "Dutxa-tiketa",
+    "description": "Aldagelak behin erabiltzeko. Ordainketa Stripe-ren orrian egiten da eta, itzultzean, sarbide-kodea jasoko duzu.",
+    "descriptionDirect": "Aldagelak behin erabiltzeko. Erostean sarbide-kodea jasoko duzu.",
+    "cancelled": "Ordainketa bertan behera utzi duzu. Nahi duzunean saia zaitezke berriz.",
+    "confirming": "Ordainketa berresten eta sarbide-kodea eskatzen.",
+    "redirecting": "Stripe-ra birbideratzen",
+    "buying": "Tiketa erosten",
+    "buy": "Tiketa erosi",
+    "code": "Zure kodea",
+    "bought": "{{when}} erosi zen. Historikoan ere gordetzen da."
+  },
+  "history": {
+    "title": "Historikoa",
+    "empty": "Oraindik ez duzu tiketarik erosi.",
+    "shower": "Dutxa"
+  },
+  "incidents": {
+    "title": "Gorabeherak",
+    "description": "Aldagelan zerbait ez badabil, idatzi hemen. Egunean gehienez bi abisu bidal ditzakezu.",
+    "label": "Zer gertatu den",
+    "send": "Abisua bidali"
+  },
+  "status": {
+    "loading": "Kargatzen"
+  },
+  "errors": {
+    "network": "Ezin izan da zerbitzariarekin konektatu.",
+    "login": "Ezin izan da saioa hasi.",
+    "register": "Ezin izan da kontua sortu.",
+    "tickets": "Ezin izan dira tiketak kargatu.",
+    "payment": "Ezin izan da ordainketa hasi.",
+    "buy": "Ezin izan da tiketa erosi.",
+    "confirm": "Ezin izan da ordainketa berretsi.",
+    "incidents": "Ezin izan dira gorabeherak kargatu.",
+    "report": "Ezin izan da abisua bidali.",
+    "services": "Aplikazioaren zerbitzuak ez daude erabilgarri."
+  }
+}

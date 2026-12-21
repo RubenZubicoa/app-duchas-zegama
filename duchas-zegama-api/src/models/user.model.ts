@@ -8,9 +8,9 @@ function toPublicUser(user: UserEntity): PublicUser {
   return { id: user._id, name: user.name, email: user.email }
 }
 
-function openSession(user: UserEntity): Session {
+function openSession(user: UserEntity, remember = false): Session {
   const userView = toPublicUser(user)
-  return { token: signUserToken(userView.id), user: userView }
+  return { token: signUserToken(userView.id, remember), user: userView }
 }
 
 function isDuplicateKey(error: unknown) {
@@ -43,12 +43,16 @@ export async function registerUser(name: string, email: string, password: string
   return openSession(user)
 }
 
-export async function loginUser(email: string, password: string): Promise<Session | null> {
+export async function loginUser(
+  email: string,
+  password: string,
+  remember = false,
+): Promise<Session | null> {
   const user = await usersCollection().findOne({ email, isDeleted: false })
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     return null
   }
-  return openSession(user)
+  return openSession(user, remember)
 }
 
 export async function findUser(userId: string): Promise<PublicUser | null> {

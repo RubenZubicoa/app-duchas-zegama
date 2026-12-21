@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useAppServices } from '../composition/useAppServices'
 import type { Ticket } from '../domain/ticket'
 import { HistoryPanel } from './HistoryPanel'
@@ -6,11 +8,7 @@ import { IncidentsPanel } from './IncidentsPanel'
 import { TicketPanel } from './TicketPanel'
 import type { PaymentReturnStatus, ShowerSection } from './types'
 
-const SECTIONS = [
-  { id: 'ticket', label: 'Ticket' },
-  { id: 'history', label: 'Histórico' },
-  { id: 'incidents', label: 'Incidencias' },
-] as const
+const SECTIONS = ['ticket', 'history', 'incidents'] as const
 
 type ShowerAppProps = {
   paymentReturn?: PaymentReturnStatus
@@ -21,7 +19,8 @@ export function ShowerApp({
   paymentReturn = null,
   paymentSessionId = null,
 }: ShowerAppProps) {
-  const { listTickets, startPayment, confirmPayment } = useAppServices()
+  const { t } = useTranslation()
+  const { paymentsEnabled, listTickets, buyTicket, startPayment, confirmPayment } = useAppServices()
   const [section, setSection] = useState<ShowerSection>('ticket')
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [error, setError] = useState('')
@@ -37,7 +36,7 @@ export function ShowerApp({
       })
       .catch((caught: unknown) => {
         if (!active) return
-        setError(caught instanceof Error ? caught.message : 'No se pudieron cargar los tickets.')
+        setError(caught instanceof Error ? caught.message : i18n.t('errors.tickets'))
       })
     return () => {
       active = false
@@ -59,7 +58,7 @@ export function ShowerApp({
       })
       .catch((caught: unknown) => {
         if (!active) return
-        setConfirmError(caught instanceof Error ? caught.message : 'No se pudo confirmar el pago.')
+        setConfirmError(caught instanceof Error ? caught.message : i18n.t('errors.confirm'))
       })
       .finally(() => {
         if (active) setConfirming(false)
@@ -68,6 +67,12 @@ export function ShowerApp({
       active = false
     }
   }, [returnStatus, paymentSessionId, confirmPayment, listTickets])
+
+  async function buyWithCode() {
+    const ticket = await buyTicket()
+    setError('')
+    setTickets((current) => [ticket, ...current])
+  }
 
   async function payWithStripe() {
     setReturnStatus(null)
@@ -82,32 +87,33 @@ export function ShowerApp({
         <TicketPanel
           latest={tickets[0] ?? null}
           loadError={error}
+          paymentsEnabled={paymentsEnabled}
           returnStatus={returnStatus}
           confirmError={confirmError}
           confirming={confirming}
-          onBuy={payWithStripe}
+          onBuy={paymentsEnabled ? payWithStripe : buyWithCode}
         />
       ) : null}
       {section === 'history' ? <HistoryPanel tickets={tickets} error={error} /> : null}
       {section === 'incidents' ? <IncidentsPanel /> : null}
       <nav
-        aria-label="Aplicación"
+        aria-label={t('nav.label')}
         className="fixed inset-x-0 bottom-0 border-t border-ink/10 bg-foam"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-3">
           {SECTIONS.map((item) => {
-            const selected = section === item.id
+            const selected = section === item
             return (
-              <li key={item.id}>
+              <li key={item}>
                 <button
                   type="button"
                   aria-current={selected ? 'page' : undefined}
-                  onClick={() => setSection(item.id)}
+                  onClick={() => setSection(item)}
                   className={`inline-flex min-h-14 w-full cursor-pointer items-center justify-center px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-clay ${
                     selected ? 'text-pine' : 'text-ink/60'
                   }`}
                 >
-                  {item.label}
+                  {t(`nav.${item}`)}
                 </button>
               </li>
             )

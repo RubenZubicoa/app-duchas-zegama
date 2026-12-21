@@ -3,7 +3,8 @@ import { config } from '../config.js'
 
 const EXPIRES_IN = '7d'
 
-export function signUserToken(userId: string) {
+export function signUserToken(userId: string, remember = false) {
+  if (remember) return jwt.sign({ sub: userId }, config.jwtSecret)
   return jwt.sign({ sub: userId }, config.jwtSecret, { expiresIn: EXPIRES_IN })
 }
 

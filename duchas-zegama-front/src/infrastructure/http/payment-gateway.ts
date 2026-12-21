@@ -1,3 +1,4 @@
+import i18n from '../../i18n'
 import type { PaymentPort, SessionPort } from '../../domain/ports'
 import type { Ticket } from '../../domain/ticket'
 import { apiFetch, bearer, errorMessage } from './client'
@@ -10,7 +11,7 @@ export function createHttpPayments(session: SessionPort): PaymentPort {
         headers: bearer(session.token()),
       })
       if (!response.ok) {
-        throw new Error(await errorMessage(response, 'No se pudo iniciar el pago.'))
+        throw new Error(await errorMessage(response, i18n.t('errors.payment')))
       }
       return response.json() as Promise<{ url: string; sessionId: string }>
     },
@@ -24,7 +25,7 @@ export function createHttpPayments(session: SessionPort): PaymentPort {
         body: JSON.stringify({ sessionId }),
       })
       if (!response.ok) {
-        throw new Error(await errorMessage(response, 'No se pudo confirmar el pago.'))
+        throw new Error(await errorMessage(response, i18n.t('errors.confirm')))
       }
       return response.json() as Promise<Ticket>
     },

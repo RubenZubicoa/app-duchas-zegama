@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { Ticket } from '../domain/ticket'
 import { formatWhen } from './types'
 
@@ -7,10 +8,12 @@ type HistoryPanelProps = {
 }
 
 export function HistoryPanel({ tickets, error }: HistoryPanelProps) {
+  const { t } = useTranslation()
+
   return (
     <section aria-labelledby="historial-title">
       <h1 id="historial-title" className="font-serif text-3xl leading-tight text-ink">
-        Histórico
+        {t('history.title')}
       </h1>
       {error ? (
         <p role="alert" className="mt-3 text-sm text-clay">
@@ -18,7 +21,7 @@ export function HistoryPanel({ tickets, error }: HistoryPanelProps) {
         </p>
       ) : tickets.length === 0 ? (
         <p className="mt-3 text-sm leading-relaxed text-ink/75">
-          Todavía no has comprado ningún ticket.
+          {t('history.empty')}
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-ink/10 overflow-hidden rounded-3xl border border-ink/10 bg-foam">
@@ -33,7 +36,7 @@ export function HistoryPanel({ tickets, error }: HistoryPanelProps) {
                 </span>
               </span>
               <span className="text-xs font-semibold tracking-wide text-fern uppercase">
-                Ducha
+                {t('history.shower')}
               </span>
             </li>
           ))}

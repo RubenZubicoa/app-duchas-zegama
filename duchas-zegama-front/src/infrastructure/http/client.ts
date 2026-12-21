@@ -1,3 +1,5 @@
+import i18n from '../../i18n'
+
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
 const API_URL = (configuredApiUrl || 'http://localhost:3000').replace(/\/+$/, '')
 
@@ -9,7 +11,7 @@ export async function apiFetch(path: string, init?: RequestInit) {
   try {
     return await fetch(apiUrl(path), init)
   } catch {
-    throw new Error('No se ha podido conectar con el servidor.')
+    throw new Error(i18n.t('errors.network'))
   }
 }
 

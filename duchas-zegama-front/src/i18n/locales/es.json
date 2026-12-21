@@ -1,0 +1,85 @@
+{
+  "app": {
+    "title": "Duchas Zegama",
+    "skip": "Saltar al contenido"
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "ES",
+    "eu": "EU"
+  },
+  "header": {
+    "brand": "Duchas Zegama",
+    "council": "Zegamako Udala",
+    "access": "Acceso",
+    "leave": "Salir"
+  },
+  "footer": "Ayuntamiento de Zegama · Zegamako Udala",
+  "home": {
+    "place": "Zegama",
+    "title": "Duchas",
+    "summary": "Duchas municipales en Zegama. La cuota del servicio devuelve el código de los vestuarios.",
+    "marks": {
+      "mountain": "Monte",
+      "fee": "Cuota",
+      "code": "Código"
+    }
+  },
+  "auth": {
+    "title": "Acceso",
+    "tabs": "Entrar o registrarse",
+    "login": "Entrar",
+    "register": "Registrarse",
+    "email": "Correo",
+    "password": "Contraseña",
+    "remember": "Recordarme",
+    "name": "Nombre",
+    "entering": "Entrando",
+    "creating": "Creando cuenta",
+    "create": "Crear cuenta"
+  },
+  "nav": {
+    "label": "Aplicación",
+    "ticket": "Ticket",
+    "history": "Histórico",
+    "incidents": "Incidencias"
+  },
+  "ticket": {
+    "title": "Ticket de ducha",
+    "description": "Un uso de los vestuarios. El pago se hace en la página de Stripe y, al volver, recibes el código de acceso.",
+    "descriptionDirect": "Un uso de los vestuarios. Al comprar recibes el código de acceso.",
+    "cancelled": "Has cancelado el pago. Puedes intentarlo de nuevo cuando quieras.",
+    "confirming": "Confirmando el pago y pidiendo el código de acceso.",
+    "redirecting": "Redirigiendo a Stripe",
+    "buying": "Comprando ticket",
+    "buy": "Comprar ticket",
+    "code": "Tu código",
+    "bought": "Comprado el {{when}}. También queda en el histórico."
+  },
+  "history": {
+    "title": "Histórico",
+    "empty": "Todavía no has comprado ningún ticket.",
+    "shower": "Ducha"
+  },
+  "incidents": {
+    "title": "Incidencias",
+    "description": "Si algo del vestuario no funciona, déjalo aquí. Puedes enviar hasta dos avisos al día.",
+    "label": "Qué ha pasado",
+    "send": "Enviar aviso"
+  },
+  "status": {
+    "loading": "Cargando"
+  },
+  "errors": {
+    "network": "No se ha podido conectar con el servidor.",
+    "login": "No se pudo iniciar sesión.",
+    "register": "No se pudo crear la cuenta.",
+    "tickets": "No se pudieron cargar los tickets.",
+    "payment": "No se pudo iniciar el pago.",
+    "buy": "No se pudo comprar el ticket.",
+    "confirm": "No se pudo confirmar el pago.",
+    "incidents": "No se pudieron cargar las incidencias.",
+    "report": "No se pudo enviar el aviso.",
+    "services": "Los servicios de la aplicación no están disponibles."
+  }
+}

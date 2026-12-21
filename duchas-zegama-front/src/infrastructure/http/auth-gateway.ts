@@ -1,3 +1,4 @@
+import i18n from '../../i18n'
 import type { AuthPort } from '../../domain/ports'
 import type { Session } from '../../domain/session'
 import { apiFetch } from './client'
@@ -22,7 +23,7 @@ export function createHttpAuth(): AuthPort {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       })
-      return readSession(response, 'No se pudo iniciar sesión.')
+      return readSession(response, i18n.t('errors.login'))
     },
     async register(input) {
       const response = await apiFetch('/api/auth/register', {
@@ -30,7 +31,7 @@ export function createHttpAuth(): AuthPort {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       })
-      return readSession(response, 'No se pudo crear la cuenta.')
+      return readSession(response, i18n.t('errors.register'))
     },
   }
 }
