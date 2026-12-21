@@ -1,29 +1,23 @@
-import { config } from './config.js'
-import { connectDatabase } from './db/database.js'
+import app from './app.js'
+import { config, configError } from './config.js'
 import { errorFields, logger } from './libs/logger.js'
-import { ensureIncidentIndexes } from './models/incident.model.js'
-import { ensureTicketIndexes } from './models/ticket.model.js'
-import { ensureUserIndexes } from './models/user.model.js'
-import { createApp } from './app.js'
+import { ensureReady } from './ready.js'
 
-try {
-  await connectDatabase()
-  await ensureUserIndexes()
-  await ensureIncidentIndexes()
-  await ensureTicketIndexes()
-} catch (error) {
-  logger.error('La API no ha podido arrancar', errorFields(error))
-  process.exit(1)
+if (!process.env.VERCEL) {
+  const problem = configError()
+  if (problem) {
+    logger.error(problem)
+    process.exit(1)
+  }
+
+  try {
+    await ensureReady()
+  } catch (error) {
+    logger.error('La API no ha podido arrancar', errorFields(error))
+    process.exit(1)
+  }
+
+  app.listen(config.port, () => {
+    logger.info('API de duchas escuchando', { url: `http://localhost:${config.port}` })
+  })
 }
-
-if (!config.stripeWebhookSecret) {
-  logger.warn(
-    'Falta STRIPE_WEBHOOK_SECRET. El ticket se entrega al volver de la pasarela, pero el webhook es necesario antes de usarlo en producción.',
-  )
-}
-
-const app = createApp()
-
-app.listen(config.port, () => {
-  logger.info('API de duchas escuchando', { url: `http://localhost:${config.port}` })
-})

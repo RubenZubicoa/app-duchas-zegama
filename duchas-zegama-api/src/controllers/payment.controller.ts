@@ -3,7 +3,7 @@ import type { NextFunction, Request, Response } from 'express'
 import Stripe from 'stripe'
 import { config } from '../config.js'
 import { errorFields, logger } from '../libs/logger.js'
-import { stripe } from '../libs/stripe.js'
+import { getStripe } from '../libs/stripe.js'
 import { currentUserId } from '../middleware/auth.js'
 import { findUser } from '../models/user.model.js'
 import { CodeReadError, NoEntryCodeError, takeNextCode } from '../access/codes.js'
@@ -63,7 +63,7 @@ export async function createCheckout(_req: Request, res: Response, next: NextFun
   try {
     const userId = currentUserId(res)
     const user = await findUser(userId)
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       mode: 'payment',
       line_items: [{ price: config.stripePriceId, quantity: 1 }],
       success_url: `${config.frontendUrl}/?pago=ok&session_id={CHECKOUT_SESSION_ID}`,
@@ -103,7 +103,7 @@ export async function confirmCheckout(req: Request, res: Response, next: NextFun
 
     let session: Stripe.Checkout.Session
     try {
-      session = await stripe.checkout.sessions.retrieve(sessionId)
+      session = await getStripe().checkout.sessions.retrieve(sessionId)
     } catch (error) {
       if (error instanceof Stripe.errors.StripeError) {
         res.status(404).json({ error: 'No se ha encontrado el pago.' })
@@ -146,7 +146,7 @@ export async function webhook(req: Request, res: Response, next: NextFunction) {
 
     let event: Stripe.Event
     try {
-      event = stripe.webhooks.constructEvent(req.body, signature, config.stripeWebhookSecret)
+      event = getStripe().webhooks.constructEvent(req.body, signature, config.stripeWebhookSecret)
     } catch (error) {
       logger.warn('Firma de webhook de Stripe rechazada', errorFields(error))
       res.status(400).json({ error: 'La firma del webhook no es válida.' })

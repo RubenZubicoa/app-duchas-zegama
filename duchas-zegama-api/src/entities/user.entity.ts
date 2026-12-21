@@ -1,5 +1,5 @@
 import type { Collection } from 'mongodb'
-import { database } from '../db/database.js'
+import { getDatabase } from '../db/database.js'
 
 export const USERS_COLLECTION = 'users'
 
@@ -14,5 +14,5 @@ export type UserEntity = {
 }
 
 export function usersCollection(): Collection<UserEntity> {
-  return database.collection<UserEntity>(USERS_COLLECTION)
+  return getDatabase().collection<UserEntity>(USERS_COLLECTION)
 }

@@ -1,5 +1,5 @@
 import type { Collection } from 'mongodb'
-import { database } from '../db/database.js'
+import { getDatabase } from '../db/database.js'
 
 export const INCIDENTS_COLLECTION = 'incidents'
 
@@ -14,5 +14,5 @@ export type IncidentEntity = {
 }
 
 export function incidentsCollection(): Collection<IncidentEntity> {
-  return database.collection<IncidentEntity>(INCIDENTS_COLLECTION)
+  return getDatabase().collection<IncidentEntity>(INCIDENTS_COLLECTION)
 }

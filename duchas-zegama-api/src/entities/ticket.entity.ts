@@ -1,5 +1,5 @@
 import type { Collection } from 'mongodb'
-import { database } from '../db/database.js'
+import { getDatabase } from '../db/database.js'
 
 export const TICKETS_COLLECTION = 'tickets'
 
@@ -15,5 +15,5 @@ export type TicketEntity = {
 }
 
 export function ticketsCollection(): Collection<TicketEntity> {
-  return database.collection<TicketEntity>(TICKETS_COLLECTION)
+  return getDatabase().collection<TicketEntity>(TICKETS_COLLECTION)
 }
