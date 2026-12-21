@@ -1,11 +1,14 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { applyDocumentSeo, readRequestedLanguage, rememberLanguageInUrl } from '../seo/document'
 import es from './locales/es.json'
 import eu from './locales/eu.json'
 
 const STORAGE_KEY = 'duchas-lang'
 
 function readLanguage() {
+  const requested = readRequestedLanguage()
+  if (requested) return requested
   try {
     const value = localStorage.getItem(STORAGE_KEY)
     if (value === 'es' || value === 'eu') return value
@@ -17,8 +20,8 @@ function readLanguage() {
 
 function rememberLanguage(language: string) {
   const code = language.startsWith('eu') ? 'eu' : 'es'
-  document.documentElement.lang = code
-  document.title = i18n.t('app.title')
+  applyDocumentSeo(code, i18n.t('seo.title'), i18n.t('seo.description'))
+  rememberLanguageInUrl(code)
   try {
     localStorage.setItem(STORAGE_KEY, code)
   } catch {

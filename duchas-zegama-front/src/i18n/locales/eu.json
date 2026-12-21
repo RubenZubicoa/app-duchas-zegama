@@ -3,6 +3,10 @@
     "title": "Duchas Zegama",
     "skip": "Edukira joan"
   },
+  "seo": {
+    "title": "Zegamako udal-dutxak",
+    "description": "Zegamako udal-dutxak eta aldagelak. Ordaindu kuota eta jaso sarbide-kodea. Zegamako Udalaren zerbitzua, gaztelaniaz eta euskaraz."
+  },
   "language": {
     "label": "Hizkuntza",
     "es": "ES",
