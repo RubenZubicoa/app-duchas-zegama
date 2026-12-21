@@ -5,7 +5,3 @@ import { track } from './track'
 export function loadTickets(tickets: TicketPort, activity: ActivityPort): Promise<Ticket[]> {
   return track(activity, () => tickets.list())
 }
-
-export function purchaseTicket(tickets: TicketPort, activity: ActivityPort): Promise<Ticket> {
-  return track(activity, () => tickets.buy())
-}

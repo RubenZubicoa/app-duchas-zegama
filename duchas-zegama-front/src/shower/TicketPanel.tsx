@@ -1,17 +1,27 @@
 import { useState } from 'react'
 import type { Ticket } from '../domain/ticket'
-import { formatWhen } from './types'
+import { formatWhen, type PaymentReturnStatus } from './types'
 
 type TicketPanelProps = {
   latest: Ticket | null
   loadError: string
+  returnStatus: PaymentReturnStatus
+  confirmError: string
+  confirming: boolean
   onBuy: () => Promise<void>
 }
 
-export function TicketPanel({ latest, loadError, onBuy }: TicketPanelProps) {
+export function TicketPanel({
+  latest,
+  loadError,
+  returnStatus,
+  confirmError,
+  confirming,
+  onBuy,
+}: TicketPanelProps) {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
-  const message = error || loadError
+  const message = error || confirmError || loadError
 
   async function handleBuy() {
     setError('')
@@ -19,7 +29,7 @@ export function TicketPanel({ latest, loadError, onBuy }: TicketPanelProps) {
     try {
       await onBuy()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo comprar el ticket.')
+      setError(caught instanceof Error ? caught.message : 'No se pudo iniciar el pago.')
     } finally {
       setPending(false)
     }
@@ -32,10 +42,20 @@ export function TicketPanel({ latest, loadError, onBuy }: TicketPanelProps) {
           Ticket de ducha
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/75">
-          Un uso de los vestuarios. Puedes pagar en la sección Pago (Stripe) o comprar aquí si el
-          proceso está disponible. Al completar el pago recibes el código de acceso.
+          Un uso de los vestuarios. El pago se hace en la página de Stripe y, al volver, recibes el
+          código de acceso.
         </p>
       </div>
+      {returnStatus === 'cancelado' && !message ? (
+        <p role="status" className="text-sm text-ink/75">
+          Has cancelado el pago. Puedes intentarlo de nuevo cuando quieras.
+        </p>
+      ) : null}
+      {confirming ? (
+        <p role="status" className="text-sm text-ink/75">
+          Confirmando el pago y pidiendo el código de acceso.
+        </p>
+      ) : null}
       {message ? (
         <p role="alert" className="text-sm text-clay">
           {message}
@@ -47,7 +67,7 @@ export function TicketPanel({ latest, loadError, onBuy }: TicketPanelProps) {
         disabled={pending}
         className="inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 text-sm font-semibold text-foam focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-60"
       >
-        {pending ? 'Comprando ticket' : 'Comprar ticket'}
+        {pending ? 'Redirigiendo a Stripe' : 'Comprar ticket'}
       </button>
       {latest ? (
         <div className="rounded-3xl bg-pine px-5 py-6 text-foam">

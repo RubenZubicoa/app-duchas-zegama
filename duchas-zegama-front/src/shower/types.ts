@@ -1,4 +1,6 @@
-export type ShowerSection = 'ticket' | 'payment' | 'history' | 'incidents'
+export type ShowerSection = 'ticket' | 'history' | 'incidents'
+
+export type PaymentReturnStatus = 'ok' | 'cancelado' | null
 
 export function formatWhen(iso: string) {
   return new Intl.DateTimeFormat('es-ES', {

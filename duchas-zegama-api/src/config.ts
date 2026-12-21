@@ -32,6 +32,6 @@ export const config = {
   incidentNotifyEmail: required('INCIDENT_NOTIFY_EMAIL'),
   processToken: required('PROCESS_TOKEN'),
   stripeSecretKey: required('STRIPE_SECRET_KEY'),
-  stripeWebhookSecret: required('STRIPE_WEBHOOK_SECRET'),
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? '',
   stripePriceId: required('STRIPE_PRICE_ID'),
 }

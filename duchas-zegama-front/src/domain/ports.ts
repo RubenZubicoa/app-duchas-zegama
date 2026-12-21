@@ -19,7 +19,6 @@ export type AuthPort = {
 
 export type TicketPort = {
   list(): Promise<Ticket[]>
-  buy(): Promise<Ticket>
 }
 
 export type CheckoutSession = {
@@ -29,6 +28,7 @@ export type CheckoutSession = {
 
 export type PaymentPort = {
   createCheckout(): Promise<CheckoutSession>
+  confirm(sessionId: string): Promise<Ticket>
 }
 
 export type IncidentPort = {

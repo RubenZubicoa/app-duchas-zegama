@@ -18,6 +18,12 @@ try {
   process.exit(1)
 }
 
+if (!config.stripeWebhookSecret) {
+  logger.warn(
+    'Falta STRIPE_WEBHOOK_SECRET. El ticket se entrega al volver de la pasarela, pero el webhook es necesario antes de usarlo en producción.',
+  )
+}
+
 const app = createApp()
 const server = createServer(app)
 attachProcessGateway(server)

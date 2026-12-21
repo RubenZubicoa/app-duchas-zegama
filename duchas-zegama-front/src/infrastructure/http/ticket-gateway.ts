@@ -11,15 +11,5 @@ export function createHttpTickets(session: SessionPort): TicketPort {
       }
       return response.json() as Promise<Ticket[]>
     },
-    async buy() {
-      const response = await apiFetch('/api/tickets', {
-        method: 'POST',
-        headers: bearer(session.token()),
-      })
-      if (!response.ok) {
-        throw new Error(await errorMessage(response, 'No se pudo comprar el ticket.'))
-      }
-      return response.json() as Promise<Ticket>
-    },
   }
 }

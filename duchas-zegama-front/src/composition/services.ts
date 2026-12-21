@@ -1,7 +1,7 @@
 import { signIn, signUp } from '../application/auth'
 import { loadIncidents, sendIncident } from '../application/incidents'
-import { startCheckout } from '../application/payments'
-import { loadTickets, purchaseTicket } from '../application/tickets'
+import { confirmPayment, startCheckout } from '../application/payments'
+import { loadTickets } from '../application/tickets'
 import type { Incident } from '../domain/incident'
 import type { LoginInput, RegisterInput, Session } from '../domain/session'
 import type { Ticket } from '../domain/ticket'
@@ -18,8 +18,8 @@ export type AppServices = {
   register: (input: RegisterInput) => Promise<Session>
   hasSession: () => boolean
   listTickets: () => Promise<Ticket[]>
-  buyTicket: () => Promise<Ticket>
   startPayment: () => Promise<{ url: string; sessionId: string }>
+  confirmPayment: (sessionId: string) => Promise<Ticket>
   listIncidents: () => Promise<Incident[]>
   reportIncident: (text: string) => Promise<Incident>
 }
@@ -38,8 +38,8 @@ export function createAppServices(): AppServices {
     register: (input) => signUp(input, auth, session, activity),
     hasSession: () => Boolean(session.token()),
     listTickets: () => loadTickets(tickets, activity),
-    buyTicket: () => purchaseTicket(tickets, activity),
     startPayment: () => startCheckout(payments, activity),
+    confirmPayment: (sessionId) => confirmPayment(sessionId, payments, activity),
     listIncidents: () => loadIncidents(incidents, activity),
     reportIncident: (text) => sendIncident(text, incidents, activity),
   }
