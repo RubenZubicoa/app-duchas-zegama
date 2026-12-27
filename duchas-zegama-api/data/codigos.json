@@ -51,6 +51,14 @@
     {
       "codigo": "3641",
       "usado": true
+    },
+    {
+      "codigo": "3442",
+      "usado": true
+    },
+    {
+      "codigo": "2299",
+      "usado": true
     }
   ]
 }
