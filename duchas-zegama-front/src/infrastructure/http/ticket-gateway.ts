@@ -12,10 +12,14 @@ export function createHttpTickets(session: SessionPort): TicketPort {
       }
       return response.json() as Promise<Ticket[]>
     },
-    async buy() {
+    async buy(useDate) {
       const response = await apiFetch('/api/tickets', {
         method: 'POST',
-        headers: bearer(session.token()),
+        headers: {
+          'Content-Type': 'application/json',
+          ...bearer(session.token()),
+        },
+        body: JSON.stringify({ useDate }),
       })
       if (!response.ok) {
         throw new Error(await errorMessage(response, i18n.t('errors.buy')))

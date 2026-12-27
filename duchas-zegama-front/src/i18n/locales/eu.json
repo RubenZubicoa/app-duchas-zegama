@@ -50,20 +50,24 @@
   },
   "ticket": {
     "title": "Dutxa-tiketa",
-    "description": "Aldagelak behin erabiltzeko. Ordainketa Stripe-ren orrian egiten da eta, itzultzean, sarbide-kodea jasoko duzu.",
-    "descriptionDirect": "Aldagelak behin erabiltzeko. Erostean sarbide-kodea jasoko duzu.",
+    "description": "Data bakoitzerako aldagelak behin erabiltzeko. Ordainketa Stripe-ren orrian egiten da eta, itzultzean, sarbide-kodea jasoko duzu.",
+    "descriptionDirect": "Data bakoitzerako aldagelak behin erabiltzeko. Erostean sarbide-kodea jasoko duzu.",
     "cancelled": "Ordainketa bertan behera utzi duzu. Nahi duzunean saia zaitezke berriz.",
     "confirming": "Ordainketa berresten eta sarbide-kodea eskatzen.",
     "redirecting": "Stripe-ra birbideratzen",
     "buying": "Tiketa erosten",
     "buy": "Tiketa erosi",
+    "useDate": "Erabilera-data",
     "code": "Zure kodea",
+    "codes": "Zure kodeak",
+    "useOn": "{{date}} egunerako",
     "bought": "{{when}} erosi zen. Historikoan ere gordetzen da."
   },
   "history": {
     "title": "Historikoa",
     "empty": "Oraindik ez duzu tiketarik erosi.",
-    "shower": "Dutxa"
+    "shower": "Dutxa",
+    "useOn": "{{date}} egunerako"
   },
   "incidents": {
     "title": "Gorabeherak",

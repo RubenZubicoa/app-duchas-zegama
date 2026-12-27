@@ -10,6 +10,18 @@ import type { PaymentReturnStatus, ShowerSection } from './types'
 
 const SECTIONS = ['ticket', 'history', 'incidents'] as const
 
+function rememberTicket(current: Ticket[], ticket: Ticket) {
+  if (current.some((item) => item.id === ticket.id)) return current
+  return [ticket, ...current]
+}
+
+function byUseDate(items: Ticket[]) {
+  return [...items].sort(
+    (left, right) =>
+      left.useDate.localeCompare(right.useDate) || left.boughtAt.localeCompare(right.boughtAt),
+  )
+}
+
 type ShowerAppProps = {
   paymentReturn?: PaymentReturnStatus
   paymentSessionId?: string | null
@@ -49,9 +61,7 @@ export function ShowerApp({
     confirmPayment(paymentSessionId)
       .then((ticket) => {
         if (!active) return
-        setTickets((current) =>
-          current.some((item) => item.id === ticket.id) ? current : [ticket, ...current],
-        )
+        setTickets((current) => rememberTicket(current, ticket))
         setError('')
         setConfirmError('')
         setSection('ticket')
@@ -68,16 +78,16 @@ export function ShowerApp({
     }
   }, [returnStatus, paymentSessionId, confirmPayment, listTickets])
 
-  async function buyWithCode() {
-    const ticket = await buyTicket()
+  async function buyWithCode(useDate: string) {
+    const ticket = await buyTicket(useDate)
     setError('')
-    setTickets((current) => [ticket, ...current])
+    setTickets((current) => rememberTicket(current, ticket))
   }
 
-  async function payWithStripe() {
+  async function payWithStripe(useDate: string) {
     setReturnStatus(null)
     setConfirmError('')
-    const checkout = await startPayment()
+    const checkout = await startPayment(useDate)
     window.location.assign(checkout.url)
   }
 
@@ -85,7 +95,7 @@ export function ShowerApp({
     <div className="mx-auto flex w-full max-w-lg flex-col px-5 pt-6 pb-28">
       {section === 'ticket' ? (
         <TicketPanel
-          latest={tickets[0] ?? null}
+          tickets={tickets}
           loadError={error}
           paymentsEnabled={paymentsEnabled}
           returnStatus={returnStatus}

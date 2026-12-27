@@ -2,20 +2,20 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import type { Ticket } from '../domain/ticket'
-import { formatWhen, type PaymentReturnStatus } from './types'
+import { formatUseDate, formatWhen, todayInMadrid, type PaymentReturnStatus } from './types'
 
 type TicketPanelProps = {
-  latest: Ticket | null
+  tickets: Ticket[]
   loadError: string
   paymentsEnabled: boolean
   returnStatus: PaymentReturnStatus
   confirmError: string
   confirming: boolean
-  onBuy: () => Promise<void>
+  onBuy: (useDate: string) => Promise<void>
 }
 
 export function TicketPanel({
-  latest,
+  tickets,
   loadError,
   paymentsEnabled,
   returnStatus,
@@ -26,13 +26,14 @@ export function TicketPanel({
   const { t } = useTranslation()
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [useDate, setUseDate] = useState(todayInMadrid)
   const message = error || confirmError || loadError
 
   async function handleBuy() {
     setError('')
     setPending(true)
     try {
-      await onBuy()
+      await onBuy(useDate)
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -69,6 +70,17 @@ export function TicketPanel({
           {message}
         </p>
       ) : null}
+      <label className="flex flex-col gap-2 text-sm text-ink">
+        {t('ticket.useDate')}
+        <input
+          type="date"
+          value={useDate}
+          min={todayInMadrid()}
+          disabled={pending}
+          onChange={(event) => setUseDate(event.target.value)}
+          className="min-h-12 rounded-2xl border border-ink/15 bg-foam px-4 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay disabled:opacity-60"
+        />
+      </label>
       <button
         type="button"
         onClick={handleBuy}
@@ -79,15 +91,27 @@ export function TicketPanel({
           ? t(paymentsEnabled ? 'ticket.redirecting' : 'ticket.buying')
           : t('ticket.buy')}
       </button>
-      {latest ? (
-        <div className="rounded-3xl bg-pine px-5 py-6 text-foam">
-          <p className="text-xs font-semibold tracking-[0.16em] text-sand uppercase">
-            {t('ticket.code')}
-          </p>
-          <p className="mt-2 font-mono text-4xl tracking-[0.18em]">{latest.code}</p>
-          <p className="mt-3 text-sm text-mist">
-            {t('ticket.bought', { when: formatWhen(latest.boughtAt) })}
-          </p>
+      {tickets.length > 0 ? (
+        <div className="flex flex-col gap-3">
+          <h2 className="font-serif text-2xl leading-tight text-ink">
+            {t(tickets.length === 1 ? 'ticket.code' : 'ticket.codes')}
+          </h2>
+          <ul className="flex flex-col gap-3">
+            {tickets.map((ticket) => (
+              <li key={ticket.id} className="rounded-3xl bg-pine px-5 py-6 text-foam">
+                <p className="text-xs font-semibold tracking-[0.16em] text-sand uppercase">
+                  {t('ticket.code')}
+                </p>
+                <p className="mt-2 font-mono text-4xl tracking-[0.18em]">{ticket.code}</p>
+                <p className="mt-3 text-sm text-mist">
+                  {t('ticket.useOn', { date: formatUseDate(ticket.useDate) })}
+                </p>
+                <p className="mt-1 text-sm text-mist">
+                  {t('ticket.bought', { when: formatWhen(ticket.boughtAt) })}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
     </section>

@@ -5,10 +5,14 @@ import { apiFetch, bearer, errorMessage } from './client'
 
 export function createHttpPayments(session: SessionPort): PaymentPort {
   return {
-    async createCheckout() {
+    async createCheckout(useDate) {
       const response = await apiFetch('/api/payments/checkout', {
         method: 'POST',
-        headers: bearer(session.token()),
+        headers: {
+          'Content-Type': 'application/json',
+          ...bearer(session.token()),
+        },
+        body: JSON.stringify({ useDate }),
       })
       if (!response.ok) {
         throw new Error(await errorMessage(response, i18n.t('errors.payment')))

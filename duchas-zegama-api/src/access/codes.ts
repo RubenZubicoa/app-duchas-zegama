@@ -1,13 +1,7 @@
+import { randomInt } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { config } from '../config.js'
-
-export class NoEntryCodeError extends Error {
-  constructor() {
-    super('No quedan códigos de entrada disponibles.')
-    this.name = 'NoEntryCodeError'
-  }
-}
 
 export class CodeReadError extends Error {
   constructor(message = 'No se ha podido leer el listado de códigos.') {
@@ -83,13 +77,34 @@ async function readAccess(): Promise<AccessFile> {
   }
 }
 
-export function takeNextCode(): Promise<string> {
-  return exclusive(async () => {
-    const file = await readAccess()
-    const row = file.codes.find((item) => !item.usado)
-    if (!row) throw new NoEntryCodeError()
+function unusedCode(file: AccessFile) {
+  const used = new Set(file.codes.map((row) => row.codigo))
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const code = String(randomInt(0, 10000)).padStart(4, '0')
+    if (!used.has(code)) return code
+  }
+  for (let value = 0; value < 10000; value += 1) {
+    const code = String(value).padStart(4, '0')
+    if (!used.has(code)) return code
+  }
+  throw new CodeReadError('No se ha podido preparar un código de entrada.')
+}
+
+export function withCodeLock<T>(work: () => Promise<T>): Promise<T> {
+  return exclusive(work)
+}
+
+export async function allocateCode(): Promise<string> {
+  const file = await readAccess()
+  const row = file.codes.find((item) => !item.usado)
+  if (row) {
     row.usado = true
     await writeFile(config.accessDbPath, `${JSON.stringify(file, null, 2)}\n`, 'utf8')
     return row.codigo
-  })
+  }
+
+  const code = unusedCode(file)
+  file.codes.push({ codigo: code, usado: true })
+  await writeFile(config.accessDbPath, `${JSON.stringify(file, null, 2)}\n`, 'utf8')
+  return code
 }

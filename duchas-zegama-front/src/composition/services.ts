@@ -21,8 +21,8 @@ export type AppServices = {
   logout: () => void
   paymentsEnabled: boolean
   listTickets: () => Promise<Ticket[]>
-  buyTicket: () => Promise<Ticket>
-  startPayment: () => Promise<{ url: string; sessionId: string }>
+  buyTicket: (useDate: string) => Promise<Ticket>
+  startPayment: (useDate: string) => Promise<{ url: string; sessionId: string }>
   confirmPayment: (sessionId: string) => Promise<Ticket>
   listIncidents: () => Promise<Incident[]>
   reportIncident: (text: string) => Promise<Incident>
@@ -44,8 +44,8 @@ export function createAppServices(): AppServices {
     logout: () => session.clear(),
     paymentsEnabled,
     listTickets: () => loadTickets(tickets, activity),
-    buyTicket: () => purchaseTicket(tickets, activity),
-    startPayment: () => startCheckout(payments, activity),
+    buyTicket: (useDate) => purchaseTicket(tickets, activity, useDate),
+    startPayment: (useDate) => startCheckout(payments, activity, useDate),
     confirmPayment: (sessionId) => confirmPayment(sessionId, payments, activity),
     listIncidents: () => loadIncidents(incidents, activity),
     reportIncident: (text) => sendIncident(text, incidents, activity),

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Ticket } from '../domain/ticket'
-import { formatWhen } from './types'
+import { formatUseDate, formatWhen } from './types'
 
 type HistoryPanelProps = {
   tickets: Ticket[]
@@ -30,6 +30,9 @@ export function HistoryPanel({ tickets, error }: HistoryPanelProps) {
               <span>
                 <span className="block font-mono text-lg tracking-[0.14em] text-ink">
                   {ticket.code}
+                </span>
+                <span className="mt-1 block text-sm text-ink/60">
+                  {t('history.useOn', { date: formatUseDate(ticket.useDate) })}
                 </span>
                 <span className="mt-1 block text-sm text-ink/60">
                   {formatWhen(ticket.boughtAt)}

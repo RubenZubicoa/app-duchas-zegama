@@ -6,6 +6,10 @@ export function loadTickets(tickets: TicketPort, activity: ActivityPort): Promis
   return track(activity, () => tickets.list())
 }
 
-export function purchaseTicket(tickets: TicketPort, activity: ActivityPort): Promise<Ticket> {
-  return track(activity, () => tickets.buy())
+export function purchaseTicket(
+  tickets: TicketPort,
+  activity: ActivityPort,
+  useDate: string,
+): Promise<Ticket> {
+  return track(activity, () => tickets.buy(useDate))
 }

@@ -1,7 +1,13 @@
 import type { NextFunction, Request, Response } from 'express'
 import { currentUserId } from '../middleware/auth.js'
-import { CodeReadError, NoEntryCodeError, takeNextCode } from '../access/codes.js'
-import { buyTicket, listTickets } from '../models/ticket.model.js'
+import { CodeReadError } from '../access/codes.js'
+import {
+  DailyCodeLimitError,
+  InvalidUseDateError,
+  issueTicket,
+  listTickets,
+  readUseDate,
+} from '../models/ticket.model.js'
 
 export async function list(_req: Request, res: Response, next: NextFunction) {
   try {
@@ -11,12 +17,16 @@ export async function list(_req: Request, res: Response, next: NextFunction) {
   }
 }
 
-export async function buy(_req: Request, res: Response, next: NextFunction) {
+export async function buy(req: Request, res: Response, next: NextFunction) {
   try {
-    const code = await takeNextCode()
-    res.status(201).json(await buyTicket(currentUserId(res), code))
+    const useDate = readUseDate(req.body?.useDate)
+    res.status(201).json(await issueTicket(currentUserId(res), useDate))
   } catch (error) {
-    if (error instanceof NoEntryCodeError) {
+    if (error instanceof InvalidUseDateError) {
+      res.status(400).json({ error: error.message })
+      return
+    }
+    if (error instanceof DailyCodeLimitError) {
       res.status(409).json({ error: error.message })
       return
     }

@@ -50,20 +50,24 @@
   },
   "ticket": {
     "title": "Ticket de ducha",
-    "description": "Un uso de los vestuarios. El pago se hace en la página de Stripe y, al volver, recibes el código de acceso.",
-    "descriptionDirect": "Un uso de los vestuarios. Al comprar recibes el código de acceso.",
+    "description": "Un uso de los vestuarios por cada fecha. El pago se hace en la página de Stripe y, al volver, recibes el código de acceso.",
+    "descriptionDirect": "Un uso de los vestuarios por cada fecha. Al comprar recibes el código de acceso.",
     "cancelled": "Has cancelado el pago. Puedes intentarlo de nuevo cuando quieras.",
     "confirming": "Confirmando el pago y pidiendo el código de acceso.",
     "redirecting": "Redirigiendo a Stripe",
     "buying": "Comprando ticket",
     "buy": "Comprar ticket",
+    "useDate": "Fecha de uso",
     "code": "Tu código",
+    "codes": "Tus códigos",
+    "useOn": "Para el {{date}}",
     "bought": "Comprado el {{when}}. También queda en el histórico."
   },
   "history": {
     "title": "Histórico",
     "empty": "Todavía no has comprado ningún ticket.",
-    "shower": "Ducha"
+    "shower": "Ducha",
+    "useOn": "Para el {{date}}"
   },
   "incidents": {
     "title": "Incidencias",

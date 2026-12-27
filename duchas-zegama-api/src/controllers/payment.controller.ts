@@ -6,8 +6,15 @@ import { errorFields, logger } from '../libs/logger.js'
 import { getStripe } from '../libs/stripe.js'
 import { currentUserId } from '../middleware/auth.js'
 import { findUser } from '../models/user.model.js'
-import { CodeReadError, NoEntryCodeError, takeNextCode } from '../access/codes.js'
-import { buyTicket, findTicketByCheckoutSession } from '../models/ticket.model.js'
+import { CodeReadError } from '../access/codes.js'
+import {
+  assertCanRequestCode,
+  DailyCodeLimitError,
+  findTicketByCheckoutSession,
+  InvalidUseDateError,
+  issueTicket,
+  readUseDate,
+} from '../models/ticket.model.js'
 import { readString } from '../utils/parse.js'
 
 const SESSION_ID = /^cs_[A-Za-z0-9_]+$/
@@ -34,20 +41,25 @@ function isDuplicateKeyError(error: unknown) {
 }
 
 function sendCodeError(res: Response, error: unknown) {
-  if (error instanceof NoEntryCodeError || error instanceof CodeReadError) {
-    res.status(error instanceof NoEntryCodeError ? 409 : 502).json({ error: error.message })
+  if (error instanceof InvalidUseDateError) {
+    res.status(400).json({ error: error.message })
+    return true
+  }
+  if (error instanceof DailyCodeLimitError || error instanceof CodeReadError) {
+    res.status(error instanceof DailyCodeLimitError ? 409 : 502).json({ error: error.message })
     return true
   }
   return false
 }
 
-async function fulfillCheckoutSession(sessionId: string, userId: string) {
+async function fulfillCheckoutSession(session: Stripe.Checkout.Session, userId: string) {
+  const sessionId = session.id
   const existing = await findTicketByCheckoutSession(sessionId)
   if (existing) return existing
 
-  const code = await takeNextCode()
   try {
-    const ticket = await buyTicket(userId, code, sessionId)
+    const useDate = readUseDate(session.metadata?.useDate)
+    const ticket = await issueTicket(userId, useDate, sessionId)
     logger.info('Ticket entregado tras el pago', { sessionId, userId, ticketId: ticket.id })
     return ticket
   } catch (error) {
@@ -59,9 +71,11 @@ async function fulfillCheckoutSession(sessionId: string, userId: string) {
   }
 }
 
-export async function createCheckout(_req: Request, res: Response, next: NextFunction) {
+export async function createCheckout(req: Request, res: Response, next: NextFunction) {
   try {
     const userId = currentUserId(res)
+    const useDate = readUseDate(req.body?.useDate)
+    await assertCanRequestCode(userId, useDate)
     const user = await findUser(userId)
     const session = await getStripe().checkout.sessions.create({
       mode: 'payment',
@@ -69,7 +83,7 @@ export async function createCheckout(_req: Request, res: Response, next: NextFun
       success_url: `${config.frontendUrl}/?pago=ok&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${config.frontendUrl}/?pago=cancelado`,
       client_reference_id: userId,
-      metadata: { userId },
+      metadata: { userId, useDate },
       locale: 'es',
       branding_settings: { display_name: 'Duchas Zegama' },
       ...(user ? { customer_email: user.email } : {}),
@@ -84,6 +98,7 @@ export async function createCheckout(_req: Request, res: Response, next: NextFun
     logger.info('Sesión de pago creada', { sessionId: session.id, userId })
     res.status(201).json({ url: session.url, sessionId: session.id })
   } catch (error) {
+    if (sendCodeError(res, error)) return
     if (error instanceof Stripe.errors.StripeError) {
       logger.error('Stripe no ha podido abrir la pasarela', errorFields(error))
       res.status(502).json({ error: 'No se ha podido abrir la pasarela de pago.' })
@@ -122,7 +137,7 @@ export async function confirmCheckout(req: Request, res: Response, next: NextFun
       return
     }
 
-    const ticket = await fulfillCheckoutSession(session.id, userId)
+    const ticket = await fulfillCheckoutSession(session, userId)
     res.json(ticket)
   } catch (error) {
     if (sendCodeError(res, error)) return
@@ -166,7 +181,7 @@ export async function webhook(req: Request, res: Response, next: NextFunction) {
           return
         }
         try {
-          await fulfillCheckoutSession(session.id, userId)
+          await fulfillCheckoutSession(session, userId)
         } catch (error) {
           if (sendCodeError(res, error)) return
           throw error
