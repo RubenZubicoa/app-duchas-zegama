@@ -35,6 +35,7 @@ export function ShowerApp({
   const { paymentsEnabled, listTickets, buyTicket, startPayment, confirmPayment } = useAppServices()
   const [section, setSection] = useState<ShowerSection>('ticket')
   const [tickets, setTickets] = useState<Ticket[]>([])
+  const orderedTickets = byUseDate(tickets)
   const [error, setError] = useState('')
   const [returnStatus, setReturnStatus] = useState<PaymentReturnStatus>(paymentReturn)
   const [confirmError, setConfirmError] = useState('')
@@ -95,7 +96,7 @@ export function ShowerApp({
     <div className="mx-auto flex w-full max-w-lg flex-col px-5 pt-6 pb-28">
       {section === 'ticket' ? (
         <TicketPanel
-          tickets={tickets}
+          tickets={orderedTickets}
           loadError={error}
           paymentsEnabled={paymentsEnabled}
           returnStatus={returnStatus}
@@ -104,7 +105,7 @@ export function ShowerApp({
           onBuy={paymentsEnabled ? payWithStripe : buyWithCode}
         />
       ) : null}
-      {section === 'history' ? <HistoryPanel tickets={tickets} error={error} /> : null}
+      {section === 'history' ? <HistoryPanel tickets={orderedTickets} error={error} /> : null}
       {section === 'incidents' ? <IncidentsPanel /> : null}
       <nav
         aria-label={t('nav.label')}
